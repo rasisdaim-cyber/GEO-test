@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Football Quiz App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      text-align: center;
+      padding: 20px;
+    }
+    .quiz-box {
+      background: white;
+      max-width: 700px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    h1 {
+      color: #333;
+    }
+    .question {
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      background: #e0e0e0;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .options button:hover {
+      background: #d1d1d1;
+    }
+    .options button.correct {
+      background: #4CAF50;
+      color: white;
+    }
+    .options button.wrong {
+      background: #f44336;
+      color: white;
+    }
+    #next-btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      background: #2196F3;
+      color: white;
+      cursor: pointer;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-box">
+    <h1>⚽Daim Football Quiz</h1>
+    <div id="quiz">
+      <div class="question" id="question">Question text</div>
+      <div class="options" id="options"></div>
+      <button id="next-btn">Next</button>
+    </div>
+    <div id="result" style="display:none;"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {q: "Which club did Zlatan Ibrahimović never play for?", options:["Ajax","Manchester United","Chelsea","AC Milan"], answer:2},
+      {q: "Who was the first goalkeeper to win the UEFA Men’s Player of the Year award?", options:["Manuel Neuer","Gianluigi Buffon","Iker Casillas","Petr Čech"], answer:3},
+      {q: "Which African nation was the first to reach the World Cup quarterfinals?", options:["Nigeria","Senegal","Cameroon","Ghana"], answer:2},
+      {q: "Which player scored the fastest goal in a World Cup match (11 seconds)?", options:["Bryan Robson","Hakan Şükür","Clint Dempsey","David Villa"], answer:1},
+      {q: "Who was the first manager to win the Champions League with two different clubs?", options:["José Mourinho","Ernst Happel","Ottmar Hitzfeld","Carlo Ancelotti"], answer:1},
+      {q: "Which club’s nickname is ‘The Yellow Submarine’?", options:["Villarreal","Borussia Dortmund","Fenerbahçe","Nantes"], answer:0},
+      {q: "Which player holds the record for the most World Cup appearances?", options:["Paolo Maldini","Lothar Matthäus","Cafu","Lionel Messi"], answer:1},
+      {q: "In which year was the offside rule first introduced?", options:["1890","1863","1901","1888"], answer:1},
+      {q: "Which club won the first-ever Premier League title in 1992-93?", options:["Liverpool","Manchester United","Blackburn Rovers","Arsenal"], answer:1},
+      {q: "Who was the first African player to win the Ballon d’Or?", options:["Samuel Eto’o","George Weah","Didier Drogba","Roger Milla"], answer:1},
+      {q: "Which country hosted the first-ever FIFA World Cup in 1930?", options:["Brazil","Italy","Uruguay","France"], answer:2},
+      {q: "Who scored the winning goal in the 2010 World Cup final?", options:["David Villa","Andrés Iniesta","Fernando Torres","Xavi"], answer:1},
+      {q: "Which player was nicknamed ‘Il Divin Codino’ (The Divine Ponytail)?", options:["Paolo Rossi","Francesco Totti","Roberto Baggio","Alessandro Del Piero"], answer:2},
+      {q: "Which club did Pep Guardiola begin his managerial career with?", options:["Barcelona","Bayern Munich","Barcelona B","Manchester City"], answer:2},
+      {q: "Who was the youngest player to score in a World Cup final?", options:["Pelé","Kylian Mbappé","Michael Owen","Lionel Messi"], answer:0},
+      {q: "Which country has appeared in three World Cup finals but never won?", options:["Netherlands","Croatia","Hungary","All of the above"], answer:3},
+      {q: "Who scored the ‘ghost goal’ against England in the 2010 World Cup?", options:["Thomas Müller","Lukas Podolski","Miroslav Klose","Frank Lampard"], answer:3},
+      {q: "Which club is nicknamed ‘Los Rojiblancos’?", options:["Atlético Madrid","Sevilla","Athletic Bilbao","All of them"], answer:3},
+      {q: "Who was the first player to miss a penalty in a World Cup shootout?", options:["Socrates","Michel Platini","Diego Maradona","Zico"], answer:0},
+      {q: "Which player has the most appearances in the UEFA Champions League?", options:["Cristiano Ronaldo","Iker Casillas","Lionel Messi","Xavi"], answer:0},
+      {q: "Which manager is known as ‘The Tinkerman’?", options:["Claudio Ranieri","Rafael Benítez","Arsène Wenger","Marcelo Lippi"], answer:0},
+      {q: "Which club has the motto ‘Més que un club’?", options:["Barcelona","Real Madrid","Athletic Bilbao","Sevilla"], answer:0},
+      {q: "Who was the first English club to win the European Cup?", options:["Manchester United","Liverpool","Nottingham Forest","Aston Villa"], answer:0},
+      {q: "Which country won the first European Championship in 1960?", options:["USSR","France","Spain","Italy"], answer:0},
+      {q: "Who was the oldest goalscorer in a World Cup?", options:["Roger Milla","Miura Kazuyoshi","Essam El-Hadary","Gunnar Gren"], answer:0},
+      {q: "Which African club has won the most CAF Champions League titles?", options:["TP Mazembe","Zamalek","Al Ahly","Esperance Tunis"], answer:2},
+      {q: "Who scored the famous ‘Panenka’ penalty in Euro 1976?", options:["Antonín Panenka","Johan Cruyff","Franz Beckenbauer","Michel Platini"], answer:0},
+      {q: "Which country won the first FIFA Women’s World Cup in 1991?", options:["Norway","USA","Germany","China"], answer:1},
+      {q: "Which club is nicknamed ‘Die Werkself’ (The Company’s Eleven)?", options:["Bayer Leverkusen","RB Leipzig","Wolfsburg","Schalke 04"], answer:0},
+      {q: "Who scored the first hat-trick in Premier League history?", options:["Eric Cantona","Mark Robins","Les Ferdinand","Brian Deane"], answer:0},
+      {q: "Which country won the 1992 UEFA Euro despite not qualifying initially?", options:["Greece","Denmark","Sweden","Czechoslovakia"], answer:1},
+      {q: "Which goalkeeper has the most clean sheets in Premier League history?", options:["Petr Čech","David de Gea","David James","Mark Schwarzer"], answer:0},
+      {q: "Which country won Olympic football gold in 2004?", options:["Argentina","Brazil","Nigeria","Italy"], answer:0},
+      {q: "Who is the all-time top scorer of Copa Libertadores?", options:["Alberto Spencer","Gabriel Barbosa","Pelé","Juan Román Riquelme"], answer:0},
+      {q: "Which team knocked out Brazil in the 1982 World Cup?", options:["Italy","Argentina","France","West Germany"], answer:0},
+      {q: "Which player was known as ‘El Loco’ (The Madman)?", options:["René Higuita","Carlos Valderrama","Diego Simeone","José Chilavert"], answer:0},
+      {q: "Which club plays at De Kuip stadium?", options:["Ajax","Feyenoord","PSV","AZ Alkmaar"], answer:1},
+      {q: "Which player captained Greece to Euro 2004 victory?", options:["Angelos Basinas","Giorgos Karagounis","Theodoros Zagorakis","Angelos Charisteas"], answer:2},
+      {q: "Which player scored the only golden goal in a World Cup final?", options:["David Trezeguet","Oliver Bierhoff","Laurent Blanc","Andrés Iniesta"], answer:0},
+      {q: "Which country won the 1980 African Cup of Nations?", options:["Egypt","Nigeria","Cameroon","Ghana"], answer:1},
+      {q: "Who was the first player to win the Premier League, FA Cup, Champions League and World Cup?", options:["Thierry Henry","Claude Makélélé","Gerard Piqué","Didier Deschamps"], answer:3},
+      {q: "Which Asian team reached the World Cup semifinals in 2002?", options:["Japan","South Korea","Saudi Arabia","Iran"], answer:1},
+      {q: "Which player scored the ‘Hand of God’ goal in 1986?", options:["Pelé","Diego Maradona","Michel Platini","Gary Lineker"], answer:1},
+      {q: "Which club did Gabriel Batistuta spend most of his career at?", options:["Roma","Fiorentina","Boca Juniors","Inter"], answer:1},
+      {q: "Which player is known as ‘El Niño’?", options:["Fernando Torres","Raúl","David Villa","Iker Casillas"], answer:0},
+      {q: "Which African player won the Champions League with Chelsea in 2012?", options:["Michael Essien","Didier Drogba","Samuel Eto’o","Yaya Touré"], answer:1},
+      {q: "Who managed West Germany to the 1990 World Cup title?", options:["Franz Beckenbauer","Berti Vogts","Sepp Herberger","Jupp Derwall"], answer:0},
+      {q: "Which South American country won Copa América 2011?", options:["Uruguay","Argentina","Brazil","Chile"], answer:0},
+      {q: "Which player was the top scorer of the 1986 World Cup?", options:["Gary Lineker","Diego Maradona","Careca","Karl-Heinz Rummenigge"], answer:0},
+      {q: "Which club won the Intercontinental Cup three times in the 1990s?", options:["AC Milan","São Paulo","Real Madrid","Juventus"], answer:1}
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const resultEl = document.getElementById("result");
+
+    function loadQuestion(){
+      let q = questions[currentQ];
+      questionEl.textContent = (currentQ+1)+". "+q.q;
+      optionsEl.innerHTML = "";
+      q.options.forEach((opt,i)=>{
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.onclick = ()=> selectAnswer(i, btn);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(i, btn){
+      let q = questions[currentQ];
+      Array.from(optionsEl.children).forEach(b=>b.disabled=true);
+      if(i===q.answer){
+        btn.classList.add("correct");
+        score++;
+      } else {
+        btn.classList.add("wrong");
+        optionsEl.children[q.answer].classList.add("correct");
+      }
+      nextBtn.style.display = "inline-block";
+    }
+
+    nextBtn.onclick = ()=>{
+      currentQ++;
+      if(currentQ < questions.length){
+        loadQuestion();
+        nextBtn.style.display = "none";
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult(){
+      document.getElementById("quiz").style.display = "none";
+      resultEl.style.display = "block";
+      resultEl.innerHTML = `<h2>You scored ${score} / ${questions.length}</h2>
+        <button onclick=location.reload()>Retry</button>`;
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
